@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="An ongoing R and Statcast investigation of how predictable MLB pitch locations are at the batter's swing-decision point." name="description"/>
+<title>Decision Point | MLB Pitcher Deception Research</title>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="site-header">
+<a aria-label="Alyssa Jones — baseball analytics research" class="wordmark" href="#top"><span aria-hidden="true" class="brand-monogram">AJ</span><span class="brand-name">ALYSSA JONES<small>BASEBALL ANALYTICS · RESEARCH</small></span></a>
+<nav aria-label="Main navigation">
+<a href="#research">The Question</a><a href="#evidence">Findings</a><a href="#method">Simulation</a><a href="#limits">What's Next</a>
+<a class="nav-github" href="https://github.com/alyssanjones" rel="noopener" target="_blank">GITHUB PROFILE ↗</a>
+</nav>
+</header>
+<main id="top">
+<section class="hero wrap">
+<div class="hero-copy">
+<p class="eyebrow"><span class="red-tick"></span> 2025 MLB STATCAST <span class="sep">/</span> INDEPENDENT RESEARCH</p>
+<h1>THE ART OF<br/><span class="red-outline">DECEPTION.</span></h1>
+<p class="hero-kicker">What can a batter really know <em>175 milliseconds</em> before the ball reaches home plate?</p>
+<p class="hero-intro">A data-driven investigation into pitcher deception, pitch-location prediction, and the split-second decision to swing.</p>
+<div class="hero-actions"><a class="primary-btn" href="#evidence">EXPLORE THE RESEARCH <span>→</span></a><a class="secondary-link" href="#research">HOW IT WORKS <span>↗</span></a></div>
+<p class="hero-disclaimer">ACTIVE RESEARCH <span>•</span> DPDS NOT YET VALIDATED</p>
+</div>
+<div class="hero-visual">
+<div class="graphic-top"><span><i class="graphic-dot"></i> LIVE CONCEPT VISUALIZATION</span><span>01 — DECISION WINDOW</span></div>
+<svg aria-labelledby="graphic-title graphic-desc" class="diamond-graphic hero-field" role="img" viewbox="0 0 920 530" xmlns="http://www.w3.org/2000/svg">
+<title id="graphic-title">Decision point illustration with an animated pitcher, batter, and traveling baseball</title>
+<desc id="graphic-desc">A white-uniformed pitcher faces left, delivering a pitch toward a navy-uniformed batter at home plate. A baseball moves along a schematic flight path past a red marker labeled decision point, representing an assumed 175 milliseconds before plate crossing. All positions are illustrative, not measurements from an actual pitch.</desc>
+<defs>
+<lineargradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#E8F2FA"></stop><stop offset="1" stop-color="#FFF"></stop></lineargradient>
+<pattern height="48" id="grass" patternunits="userSpaceOnUse" width="48"><path d="M0 48L48 0" stroke="#DBE7EF" stroke-width=".8"></path></pattern>
+<lineargradient id="uniform" x1="0" x2="1"><stop stop-color="#FCFDFE"></stop><stop offset="1" stop-color="#DCE5EC"></stop></lineargradient>
+<filter id="shadow"><fedropshadow dx="0" dy="6" flood-color="#102A46" flood-opacity=".11" stddeviation="6"></fedropshadow></filter>
+</defs>
+<rect fill="url(#sky)" height="530" width="920"></rect>
+<path d="M0 352Q450 316 920 355V530H0Z" fill="#EEF4F7"></path>
+<path d="M0 352Q450 316 920 355V530H0Z" fill="url(#grass)"></path>
+<path d="M0 414L430 244L920 414" fill="none" opacity=".6" stroke="#A7BDCA" stroke-width="2"></path>
+<path d="M0 444L430 270L920 444" fill="none" opacity=".45" stroke="#A7BDCA" stroke-width="1"></path>
+<path d="M0 467L430 294L920 467" fill="none" opacity=".3" stroke="#A7BDCA" stroke-width="1"></path>
+<path d="M112 456L194 456L194 500L152 519L112 500Z" fill="#E2CFBD" opacity=".7"></path>
+<!-- Home plate, baseline and chalk -->
+<path d="M120 451L185 451L185 469L152 489L120 469Z" fill="white" stroke="#66859E" stroke-width="3"></path>
+<path d="M63 408H229V505H63Z" fill="none" stroke="#FFF" stroke-width="4"></path><path d="M62 408H231" stroke="#CFDCE6" stroke-width="1"></path>
+<!-- Pitch arc rendered before players; pitcher on right and batter on left -->
+<path d="M672 263 C592 245 498 255 407 285 S229 340 176 374" fill="none" id="pitch-track" opacity=".19" stroke="#AFC7D8" stroke-linecap="round" stroke-width="22"></path>
+<path d="M672 263 C592 245 498 255 407 285 S229 340 176 374" fill="none" stroke="#284D73" stroke-dasharray="8 11" stroke-linecap="round" stroke-width="3"></path>
+<!-- Speed/timing indicator -->
+<g transform="translate(48 40)"><rect fill="white" height="41" rx="7" stroke="#C6D6E2" width="249"></rect><circle cx="19" cy="20" fill="#BC2738" r="5"></circle><text fill="#244A6D" font-family="Arial" font-size="13" font-weight="700" x="33" y="25">ILLUSTRATIVE PITCH FLIGHT</text></g>
+<!-- Pitcher ground and body -->
+<ellipse cx="755" cy="440" fill="#BDCCD9" opacity=".55" rx="105" ry="18"></ellipse>
+<path d="M685 435Q750 411 820 435Q770 450 685 435Z" fill="#B9916E" opacity=".6"></path>
+<g class="pitcher-motion" filter="url(#shadow)">
+<!-- trail limb -->
+<path d="M781 362L827 390" opacity=".28" stroke="#9AB0C1" stroke-linecap="round" stroke-width="18"></path>
+<path d="M745 339L704 402" stroke="#132F4B" stroke-linecap="round" stroke-width="21"></path><path d="M774 342L816 394" stroke="#132F4B" stroke-linecap="round" stroke-width="21"></path>
+<path d="M674 410L703 408" stroke="#BC2738" stroke-linecap="round" stroke-width="13"></path><path d="M809 399L839 407" stroke="#BC2738" stroke-linecap="round" stroke-width="13"></path>
+<path d="M725 250Q733 244 750 245L787 260L775 345L735 343Z" fill="url(#uniform)" stroke="#173956" stroke-width="4"></path>
+<path d="M755 257L755 337M768 259L768 336" opacity=".75" stroke="#A8B7C6" stroke-width="2.5"></path>
+<!-- Pitching arm drives toward home plate (left); glove stays near the torso. -->
+<g class="throwing-arm" aria-hidden="true">
+  <path d="M737 269 Q704 244 678 258 L655 249" fill="none" stroke="#173956" stroke-linecap="round" stroke-linejoin="round" stroke-width="17"></path>
+  <circle cx="653" cy="248" fill="#E2BA9E" r="11" stroke="#173956" stroke-width="2"></circle>
+</g>
+<path d="M781 275 Q800 293 780 309 L766 297" fill="none" stroke="#173956" stroke-linecap="round" stroke-linejoin="round" stroke-width="17"></path>
+<path d="M755 289 Q772 274 785 285" fill="#9A613A" stroke="#173956" stroke-width="3"></path>
+<circle cx="754" cy="219" fill="#E2BA9E" r="28" stroke="#173956" stroke-width="2"></circle>
+<!-- Face, eyes, and cap brim now turn toward the batter (left). -->
+<path d="M728 213Q726 184 756 184Q782 183 783 211L765 205L748 211Z" fill="#173956"></path>
+<path d="M737 202L707 207" stroke="#BC2738" stroke-linecap="round" stroke-width="8"></path>
+<path d="M727 217L719 223L729 227" fill="#E2BA9E" stroke="#173956" stroke-linejoin="round" stroke-width="2"></path>
+<circle cx="730" cy="213" r="2.3" fill="#173956"></circle>
+<path d="M732 233Q742 239 752 236" fill="none" stroke="#173956" stroke-width="2"></path>
+</g>
+<!-- batter with body rotation and bat moving softly (SVG CSS animation) -->
+<ellipse cx="152" cy="450" fill="#A2B9C9" opacity=".35" rx="84" ry="15"></ellipse>
+<g class="batter-motion" filter="url(#shadow)">
+<path d="M132 338L117 433" stroke="#142F4D" stroke-linecap="round" stroke-width="25"></path><path d="M177 339L185 431" stroke="#142F4D" stroke-linecap="round" stroke-width="25"></path>
+<path d="M105 440L138 441" stroke="#BC2738" stroke-linecap="round" stroke-width="14"></path><path d="M177 440L211 441" stroke="#BC2738" stroke-linecap="round" stroke-width="14"></path>
+<path d="M122 245L179 249L200 332L122 336Z" fill="url(#uniform)" stroke="#173956" stroke-width="4"></path>
+<path d="M133 250L134 329M148 249L151 330M168 250L174 330M184 260L190 324" opacity=".65" stroke="#99B2C3" stroke-width="2"></path>
+<text fill="#173956" font-family="Arial" font-size="24" font-weight="800" text-anchor="middle" x="153" y="298">27</text>
+<path d="M130 267L94 286L70 262" fill="none" stroke="#173956" stroke-linecap="round" stroke-width="17"></path>
+<path d="M187 264L211 273L202 243" fill="none" stroke="#173956" stroke-linecap="round" stroke-width="17"></path>
+<path d="M71 260L54 193" stroke="#B98758" stroke-linecap="round" stroke-width="14"></path>
+<path d="M57 199L34 119" stroke="#9A714D" stroke-linecap="round" stroke-width="14"></path>
+<circle cx="148" cy="212" fill="#D7A98B" r="31" stroke="#173956" stroke-width="2"></circle>
+<path d="M116 208Q114 179 146 177Q180 174 180 208L167 208L137 197Z" fill="#173956"></path>
+<path d="M143 185L179 186L198 198L160 201" fill="#173956"></path>
+<path d="M174 201L188 208" stroke="#BC2738" stroke-linecap="round" stroke-width="5"></path>
+</g>
+<g class="swing-streaks" fill="none" opacity=".42" stroke="#BC2738" stroke-width="2.5"><path d="M35 94Q3 150 29 201"></path><path d="M48 107Q20 151 45 185"></path></g>
+<!-- Decision marker and label positioned directly on flight path -->
+<g class="marker-wrap"><circle class="point-pulse" cx="407" cy="285" fill="#BC2738" opacity=".09" r="35"></circle><circle cx="407" cy="285" fill="#FFF" r="13" stroke="#BC2738" stroke-width="5"></circle><circle cx="407" cy="285" fill="#BC2738" r="4"></circle><path d="M407 269V216" fill="none" stroke="#BC2738" stroke-width="2.5"></path><rect fill="#BC2738" height="71" rx="9" width="229" x="293" y="147"></rect><text fill="white" font-family="Arial" font-size="14" font-weight="700" letter-spacing="1" text-anchor="middle" x="407" y="174">DECISION POINT</text><text fill="white" font-family="Arial" font-size="21" font-weight="800" text-anchor="middle" x="407" y="201">175 ms before plate</text></g>
+<!-- Labels -->
+<path d="M173 109L163 169" stroke="#6E8AA2" stroke-width="2"></path><text fill="#2F5679" font-family="Arial" font-size="12" font-weight="700" text-anchor="middle" x="161" y="103">BATTER</text>
+<path d="M750 160L750 177" stroke="#6E8AA2" stroke-width="2"></path><text fill="#2F5679" font-family="Arial" font-size="12" font-weight="700" text-anchor="middle" x="751" y="154">PITCHER / MOUND</text>
+<path d="M152 492V506" stroke="#6E8AA2" stroke-width="2"></path><text fill="#2F5679" font-family="Arial" font-size="11" font-weight="700" text-anchor="middle" x="152" y="522">HOME PLATE</text>
+<g aria-hidden="true" class="moving-ball"><circle fill="white" r="13" stroke="#BC2738" stroke-width="2.8"></circle><path d="M-5 -10Q4 0 -5 10M5 -10Q-4 0 5 10" fill="none" stroke="#BC2738" stroke-width="1.8"></path><animatemotion calcmode="paced" dur="4.4s" path="M672 263 C592 245 498 255 407 285 S229 340 176 374" repeatcount="indefinite"></animatemotion></g>
+<rect fill="white" height="32" rx="5" stroke="#CFDCE6" width="360" x="540" y="479"></rect><circle cx="558" cy="495" fill="#BC2738" r="4"></circle><text fill="#536E86" font-family="Arial" font-size="12" font-weight="700" x="572" y="499">Conceptual diagram · not raw tracking data</text>
+</svg>
+<div class="graphic-bottom"><span>RELEASE → <b>DECISION</b> → PLATE</span><span>ILLUSTRATIVE TRAJECTORY</span></div>
+</div>
+</section>
+<div class="scoreboard wrap"><div><span>PROJECT</span><b>Decision-point deception</b></div><div><span>DATA</span><b>2025 Statcast</b></div><div><span>TOOLS</span><b>R · GAM · Mixed models</b></div><div><span>STATUS</span><b><i class="status-dot"></i> Research ongoing</b></div></div>
+<section class="thesis-strip">
+<div class="wrap strip-grid">
+<div><span class="strip-index">01 / THE QUESTION</span><p>Can we distinguish a pitch that <strong>looks like a strike but misses</strong> from one that <strong>looks like a ball but lands in the zone?</strong></p></div>
+<div><span class="strip-index">02 / THE CHALLENGE</span><p>The public trajectory data were fitted using the <strong>complete flight</strong>. Reconstructing the decision point is not the same as observing what the batter saw.</p></div>
+</div>
+</section>
+<section class="wrap section" id="research">
+<div class="section-heading"><span class="eyebrow">01 / RESEARCH DESIGN</span><h2>A decision made in<br/><em>a fraction of a second.</em></h2><p>The proposed Decision-Point Deception Score (DPDS) asks how different a pitch’s predicted final location is from where it actually finishes, based only on information available at the swing decision.</p></div>
+<div class="two-col visual-and-copy">
+<figure class="figure-panel"><img alt="Two-panel vector chart comparing additive and spatial GAM Brier score and log loss on both May test periods." loading="lazy" src="assets/figure_A_chronological_validation.svg"/><figcaption>Figure 1. Retrospective, chronologically held-out GAM comparison. The spatial model has lower Brier score and log loss in both May evaluation periods.</figcaption></figure>
+<div class="method-steps">
+<div><span class="step-number">01</span><div><h3>Reconstruct the flight</h3><p>Use public Statcast trajectory parameters to locate the ball at an assumed 175 ms before plate crossing.</p></div></div>
+<div><span class="step-number">02</span><div><h3>Predict the finish</h3><p>Compare classification and continuous-location models, with careful chronological separation of training and evaluation periods.</p></div></div>
+<div><span class="step-number">03</span><div><h3>Separate skill from model error</h3><p>Estimate pitcher effects, repeatability, and uncertainty. Test associations with chase and whiff only after validating the underlying score.</p></div></div>
+</div>
+</div>
+</section>
+<section class="dark-section section" id="evidence">
+<div class="wrap">
+<div class="section-heading"><span class="eyebrow light">02 / WHAT THE DATA SHOW</span><h2>Evidence, not <em>overclaiming.</em></h2><p>Results below come from chronological holdouts and exploratory analyses. They demonstrate model behavior; they do not yet quantify batter perception.</p></div>
+<div class="stat-grid">
+<div class="stat"><span>SPATIAL GAM BRIER SCORE</span><strong>0.161</strong><small>versus 0.165 for additive GAM · May 15–21</small></div>
+<div class="stat"><span>RELEASE-MODEL MAE</span><strong>12.2<span> in</span></strong><small>2D plate-location error · May 15–21</small></div>
+<div class="stat"><span>PITCHER-ERROR REPEATABILITY</span><strong>0.327</strong><small>Pearson r · 226 pitchers across two periods</small></div>
+</div>
+<div class="result-grid">
+<article class="result-card">
+<div class="card-top"><span>RESULT 01</span><span>CHRONOLOGICAL VALIDATION</span></div>
+<h3>Model improvement is small, but consistent.</h3>
+<p>On both later-May evaluation windows, a spatial-interaction GAM has lower Brier score and log loss than its additive counterpart. The matching two-period comparison is shown above.</p>
+<figure class="publication-figure"><img alt="Interval plot showing positive paired Brier improvement of 0.00313, with 95% game-clustered interval from 0.00217 to 0.00441." loading="lazy" src="assets/figure_F_brier_bootstrap.svg"/><figcaption>Figure 2. Paired Brier improvement with a game-clustered 95% bootstrap interval. Positive values favor the spatial GAM.</figcaption></figure>
+<p class="fine-print">Brier improvement: 0.00313; 95% game-clustered bootstrap interval 0.00217–0.00409. Data: May 15–21, 2025; 26,347 complete pitches. The plots compare metric magnitudes on a zero-based scale.</p>
+</article>
+<article class="result-card">
+<div class="card-top"><span>RESULT 02</span><span>CALIBRATION</span></div>
+<h3>Probability quality matters as much as accuracy.</h3>
+<p>Calibration asks whether pitches assigned, for example, a 70% strike probability finish as strikes about 70% of the time.</p>
+<figure class="embedded-figure"><img alt="Publication-style bar plot of ten-bin expected calibration error: additive GAM 0.01520, spatial GAM 0.00595." loading="lazy" src="assets/figure_B_calibration.svg"/><figcaption>Figure 3. Ten-bin ECE on the May 15–21 holdout. This bin-dependent diagnostic does not replace Brier score or log loss.</figcaption></figure>
+</article>
+<article class="result-card">
+<div class="card-top"><span>RESULT 03</span><span>UNCERTAINTY</span></div>
+<h3>Some pitches are harder for the release model to locate.</h3>
+<p>Adaptive uncertainty regions achieve approximately 90% overall May coverage, while predicted uncertainty stratifies observed location error.</p>
+<figure class="publication-figure"><img alt="Two-panel bar figure showing observed mean location error and adaptive uncertainty radius across five predicted-error quintiles." loading="lazy" src="assets/figure_C_adaptive_uncertainty.svg"/><figcaption>Figure 4. Increasing expected uncertainty corresponds to increasing observed error on the May holdout.</figcaption></figure>
+<p class="fine-print">Mean observed 2D final-location error, May 15–21. These values measure a release-information model’s prediction errors, not tracking measurement error.</p>
+</article>
+<article class="result-card">
+<div class="card-top"><span>RESULT 04</span><span>REPEATABILITY</span></div>
+<h3>Pitcher-specific model errors show modest persistence.</h3>
+<p>Across 226 pitchers with at least 25 pitches in each period, mean excess location error correlates between April 26–30 and May 15–21.</p>
+<figure class="publication-figure"><img alt="Interval plot of cross-period model-excess-error Pearson correlation 0.327, with bootstrap 95 percent interval 0.197 to 0.459." loading="lazy" src="assets/figure_D_repeatability.svg"/><figcaption>Figure 5. The correlation is modest and model-relative, not a definitive deception-skill estimate.</figcaption></figure>
+<p class="fine-print">This does not yet demonstrate stable batter-facing deception: model misspecification, pitch mix, and unobserved differences may contribute.</p>
+</article>
+</div>
+</div>
+</section>
+<section class="wrap section" id="method">
+<div class="section-heading"><span class="eyebrow">03 / TRAJECTORY EXPERIMENTS</span><h2>What if our tracking<br/><em>measurements aren't perfect?</em></h2><p>I tested extrapolation methods using simulated pre-decision observations calculated from the public fitted trajectory, with hypothetical positional errors added afterward.</p></div>
+<div class="noise-layout">
+<article class="noise-feature">
+<p class="eyebrow">SYNTHETIC TRACKING SIMULATION · FILE 31</p>
+<div class="noise-big">1.66 <span>in MAE</span></div>
+<h3>21-point quadratic regression</h3>
+<p>Under an <strong>assumed</strong> 0.10-inch independent Gaussian position-error standard deviation, across 500 pitches and 20 repetitions.</p>
+<div class="callout"><strong>Published reference ≠ assumed noise SD.</strong><p>Hawk-Eye/MLB reported approximately ±0.1-inch tracking accuracy. It is not a published distribution or frame-level standard deviation. Our 0.10-inch SD is a sensitivity scenario, not a measured tracking specification.</p></div>
+</article>
+<article class="noise-table-card">
+<h3>Noise sensitivity changes the winning method.</h3>
+<p>Lower mean 2D plate-location error is better. Each scenario uses noise added to synthetic positions derived from full-flight coefficients.</p>
+<table><thead><tr><th>Assumed Gaussian SD</th><th>Best method</th><th>MAE</th></tr></thead><tbody>
+<tr><td>0.00 in</td><td>3-point quadratic (numerical tie)</td><td>0.046 in</td></tr>
+<tr class="emph"><td>0.10 in</td><td>21-point quadratic</td><td>1.66 in</td></tr>
+<tr><td>0.25 in</td><td>21-point quadratic</td><td>4.17 in</td></tr>
+<tr><td>0.50 in</td><td>Two-point velocity</td><td>7.19 in</td></tr>
+<tr><td>1.00 in</td><td>21-point linear</td><td>8.28 in</td></tr>
+</tbody></table><figure class="publication-figure noise-figure"><img alt="Horizontal dot plot listing the best trajectory extrapolation method and its synthetic final-location MAE at each assumed Gaussian noise level." loading="lazy" src="assets/figure_E_tracking_sensitivity.svg"/><figcaption>Figure 5. Minimum mean 2D location error among the candidate methods at each simulated noise level.</figcaption></figure>
+<p class="fine-print">The perfect quadratic fit at zero noise follows from using the same constant-acceleration family to generate and fit the simulated positions. This does not validate real camera performance.</p>
+</article>
+</div>
+</section>
+<section class="wrap section caution-section" id="limits">
+<div class="section-heading"><span class="eyebrow">04 / SCIENTIFIC LIMITATIONS</span><h2>The distinction that<br/><em>defines the project.</em></h2></div>
+<div class="caution-grid">
+<div class="caution-intro"><span>WHAT WE CAN SAY</span><h3>The models forecast retrospective Statcast pitch locations and expose persistent, model-relative pitcher differences.</h3><p>Performance is evaluated on later dates than training, with additional uncertainty and diagnostic checks.</p></div>
+<div class="caution-intro"><span>WHAT WE CANNOT YET SAY</span><h3>We have identified the MLB pitchers who are objectively hardest for batters to read.</h3><p>Public full-flight trajectory fits can encode future information. Independent timestamped pre-decision observations and better noise characterization are needed to validate that stronger interpretation.</p></div>
+</div>
+<div class="roadmap"><span class="eyebrow">UP NEXT</span><div><p><b>01</b> Test temporal correlation and systematic bias in measurement-noise simulations.</p><p><b>02</b> Validate a genuinely decision-limited information set.</p><p><b>03</b> Build and independently assess false-strike and hidden-strike DPDS components.</p><p><b>04</b> Test adjusted associations with chase and whiff rates.</p></div></div>
+</section>
+</main>
+<footer><div class="wrap foot-inner"><div><span class="footer-brand">ALYSSA JONES</span><p>MLB Pitcher Deception Research · 2025 Statcast</p><small>Research in progress. All findings are preliminary and model-dependent.</small></div><div class="foot-links"><a href="#top">Back to top ↑</a><a href="https://github.com/alyssanjones" rel="noopener" target="_blank">GitHub profile ↗</a><a href="https://quarto.org/docs/publishing/github-pages.html" rel="noopener" target="_blank">Hosting documentation ↗</a></div></div></footer>
+</body>
+</html>
